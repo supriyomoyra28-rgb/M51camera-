@@ -1,0 +1,46 @@
+name: Build M51 CrystalClear Pro APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Unpack ZIP & Build Release APK
+        run: |
+          rm -rf build_work
+          unzip -q M51CrystalClearProCam.zip -d build_work
+          cd build_work
+          chmod +x gradlew || true
+          gradle --version >/dev/null 2>&1 || true
+          if [ -f ./gradlew ]; then
+            ./gradlew assembleRelease --no-daemon
+          else
+            gradle assembleRelease --no-daemon
+          fi
+
+      - name: Extract Version & Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER=$(grep -oP 'versionName\s*=\s*"\K[^"]+' build_work/app/build.gradle.kts | head -n1)
+          APK=$(find build_work/app/build/outputs/apk/release -name "*.apk" | head -n1)
+          cp "$APK" "M51CrystalClearPro-v${VER}.apk"
+          gh release create "v${VER}" "M51CrystalClearPro-v${VER}.apk" \
+            --title "M51 CrystalClear Pro v${VER}" \
+            --notes "Tuned v${VER} release for Samsung Galaxy M51." \
+            || gh release upload "v${VER}" "M51CrystalClearPro-v${VER}.apk" --clobber
+          
