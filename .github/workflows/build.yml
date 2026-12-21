@@ -63,8 +63,10 @@ jobs:
           VER=$(grep -oP 'versionName\s*=\s*"\K[^"]+' build_work/app/build.gradle.kts)
           APK=$(find build_work/app/build/outputs/apk/release -name "*.apk" | head -n 1)
           cp "$APK" "M51CrystalClearPro-v${VER}.apk"
-          gh release create "v${VER}" "M51CrystalClearPro-v${VER}.apk" \
-            --title "M51 CrystalClear Pro v${VER}" \
-            --notes "Tuned v${VER} release for Samsung Galaxy M51." \
-            || gh release upload "v${VER}" "M51CrystalClearPro-v${VER}.apk" --clobber
-          
+                  gh release create "v${VER}" "M51CrystalClearPro-v${VER}.apk" \
+          --title "M51 CrystalClear Pro v${VER}" \
+          --notes "Tuned v${VER} release for Samsung Galaxy M51." \
+          --latest \
+          || gh release upload "v${VER}" "M51CrystalClearPro-v${VER}.apk" --clobber
+
+
