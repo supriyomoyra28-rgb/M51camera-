@@ -17,15 +17,39 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
+
+      - name: Cache Gradle & Android NDK
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            /usr/local/lib/android/sdk/ndk/26.3.11579264
+            /usr/local/lib/android/sdk/cmake/3.22.1
+          key: m51-ndk26-cmake322-${{ runner.os }}
+          restore-keys: |
+            m51-ndk26-cmake322-
+
+      - name: Install Android NDK & CMake (if not cached)
+        run: |
+          if [ ! -d "$ANDROID_HOME/ndk/26.3.11579264" ] || [ ! -d "$ANDROID_HOME/cmake/3.22.1" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;26.3.11579264" "cmake;3.22.1"
+          fi
 
       - name: Unpack ZIP & Build Release APK
         run: |
           rm -rf build_work
-          unzip -q M51CrystalClearProCam.zip -d build_work
+          ZIP_PATH=$(find . -maxdepth 3 -name "M51CrystalClearProCam.zip" | head -n 1)
+          if [ -z "$ZIP_PATH" ]; then
+            echo "ERROR: M51CrystalClearProCam.zip not found in repo!"
+            exit 1
+          fi
+          echo "Unpacking $ZIP_PATH ..."
+          unzip -q "$ZIP_PATH" -d build_work
           cd build_work
           chmod +x gradlew || true
-          gradle --version >/dev/null 2>&1 || true
           if [ -f ./gradlew ]; then
             ./gradlew assembleRelease --no-daemon
           else
@@ -34,10 +58,10 @@ jobs:
 
       - name: Extract Version & Publish GitHub Release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VER=$(grep -oP 'versionName\s*=\s*"\K[^"]+' build_work/app/build.gradle.kts | head -n1)
-          APK=$(find build_work/app/build/outputs/apk/release -name "*.apk" | head -n1)
+          VER=$(grep -oP 'versionName\s*=\s*"\K[^"]+' build_work/app/build.gradle.kts)
+          APK=$(find build_work/app/build/outputs/apk/release -name "*.apk" | head -n 1)
           cp "$APK" "M51CrystalClearPro-v${VER}.apk"
           gh release create "v${VER}" "M51CrystalClearPro-v${VER}.apk" \
             --title "M51 CrystalClear Pro v${VER}" \
