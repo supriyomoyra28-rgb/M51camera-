@@ -43,16 +43,20 @@ jobs:
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;26.3.11579264" "cmake;3.22.1"
           fi
 
-      - name: Unpack ZIP & Build Release APK
+      - name: Build Release APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           rm -rf build_work
-          ZIP_PATH=$(find . -maxdepth 3 -name "M51CrystalClearProCam.zip" | head -n 1)
-          if [ -z "$ZIP_PATH" ]; then
-            echo "ERROR: M51CrystalClearProCam.zip not found in repo!"
-            exit 1
-          fi
-          echo "Unpacking $ZIP_PATH ..."
-          unzip -q "$ZIP_PATH" -d build_work
+          cp -a M51CrystalClearProCam build_work
+          for NAME in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!NAME}" ] || { echo "ERROR: add the repository secret $NAME"; exit 1; }
+          done
+          export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
           sed -i 's/\.height()/\.height/g; s/\.width()/\.width/g' build_work/app/src/main/java/com/m51/crystalcam/camera/CameraCharacteristicsHelper.kt
           cd build_work
           chmod +x gradlew || true

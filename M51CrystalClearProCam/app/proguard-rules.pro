@@ -1,0 +1,3 @@
+-keepattributes *Annotation*
+-keep class com.google.mlkit.** { *; }
+-keep class com.m51.crystalcam.camera.NativeBurstEngine { *; }

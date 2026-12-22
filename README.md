@@ -59,28 +59,28 @@ Keep every tone-curve value between 0 and 1, because other values can stop the c
 
 ## Build
 
-The whole Android project is inside `M51CrystalClearProCam.zip`. To build it you need:
+The Android project is in `M51CrystalClearProCam/`. To build it you need:
 
 - JDK 17
-- Gradle 8.9 (the zip has no Gradle wrapper)
+- Gradle 8.9 (the project has no `gradlew`)
 - Android SDK platform 35, NDK 26.3.11579264 and CMake 3.22.1, with `ANDROID_HOME` set to the SDK folder
 
 ```sh
-unzip M51CrystalClearProCam.zip -d M51CrystalClearProCam
 cd M51CrystalClearProCam
 gradle assembleDebug
 ```
 
-The APK is written to `app/build/outputs/apk/debug/`.
+The APK is written to `app/build/outputs/apk/debug/`. It's signed with your own debug key, so it won't install over a released version.
 
 > **Version 5.5.0-phase2 doesn't compile as it is.** In `CameraCharacteristicsHelper.kt`, line 59, change `full64MpJpegSize.height()` to `full64MpJpegSize.height`.
 
 ## Release
 
-Every push to `main` runs `.github/workflows/build.yml`. It builds the zip and publishes the APK as a public release named after `versionName`.
+Every push to `main` runs `.github/workflows/build.yml`. It builds the project and publishes the APK as a public release named after `versionName`.
 
-- Raise `versionCode` and `versionName` in `app/build.gradle.kts` first. Pushing the same version again replaces the published APK.
-- Other branches and pull requests aren't built automatically.
+- Raise `versionCode` and `versionName` in `M51CrystalClearProCam/app/build.gradle.kts` first. Pushing the same version again replaces the published APK.
+- Other branches and pull requests aren't built automatically. To test one, run the workflow by hand and leave **Publish a public GitHub Release** unticked. The APK is attached to the run.
+- The APK is signed with four repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. The key must never be committed.
 
 ## Developer notes
 
