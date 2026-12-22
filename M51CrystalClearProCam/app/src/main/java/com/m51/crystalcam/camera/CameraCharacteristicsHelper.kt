@@ -42,8 +42,8 @@ object CameraCharacteristicsHelper {
             if (id == "3") continue
             val profile = runCatching { buildProfile(cameraManager, id) }.getOrNull() ?: continue
             if (profile.isFront) {
-                val existingArea = front?.let { it.activeArraySize.width().toLong() * it.activeArraySize.height().toLong() } ?: -1L
-                val candidateArea = profile.activeArraySize.width().toLong() * profile.activeArraySize.height().toLong()
+                val existingArea = front?.activeArraySize?.run { width().toLong() * height().toLong() } ?: -1L
+                val candidateArea = profile.activeArraySize.run { width().toLong() * height().toLong() }
                 if (front == null || profile.cameraId == "1" || candidateArea > existingArea) {
                     front = profile.copy(label = "Front")
                 }
@@ -56,7 +56,7 @@ object CameraCharacteristicsHelper {
         // No fake dedicated Macro lens is emitted; ID 0 10.0 diopters close-focus handles Macro.
         val labeledRear = mutableListOf<CameraHardwareProfile>()
         val mainLens = rearRaw.firstOrNull { it.cameraId == "0" }
-            ?: rearRaw.maxByOrNull { it.full64MpJpegSize.width.toLong() * it.full64MpJpegSize.height().toLong() }
+            ?: rearRaw.maxByOrNull { it.full64MpJpegSize.width.toLong() * it.full64MpJpegSize.height.toLong() }
 
         val others = rearRaw.filter { it.cameraId != mainLens?.cameraId }
         val uwLens = others.minByOrNull { it.focalLengthMm }?.takeIf {

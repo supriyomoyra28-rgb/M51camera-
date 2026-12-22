@@ -72,8 +72,6 @@ gradle assembleDebug
 
 The APK is written to `app/build/outputs/apk/debug/`. It's signed with your own debug key, so it won't install over a released version.
 
-> **Version 5.5.0-phase2 doesn't compile as it is.** In `CameraCharacteristicsHelper.kt`, line 59, change `full64MpJpegSize.height()` to `full64MpJpegSize.height`.
-
 ## Release
 
 Every push to `main` runs `.github/workflows/build.yml`. It builds the project and publishes the APK as a public release named after `versionName`.
